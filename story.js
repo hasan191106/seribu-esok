@@ -3,12 +3,31 @@ const chapters = [
   ["Pagi yang Asing", "pagi0", "Kamar tidur"],
   ["Resep untuk Dua", "pagi2", "Dapur"],
   ["Di Balik Layar", "sore0", "Dapur"],
-  ["Dua Pintu", "lorong", "Lorong"]
+  ["Negatif yang Hilang", "lorong", "Lorong"],
+  ["Suara di Udara", "suara0", "Radio di lorong"],
+  ["Di Ujung Gang", "sore2", "Jalan menuju laut"],
+  ["Peron Tiga", "rel1", "Stasiun Pesisir"],
+  ["Kotak di Lemari", "rahasia", "Ruang kerja"],
+  ["Satu Garpu", "janji0", "Setahun yang lalu"],
+  ["Bingkai ke-36", "film0", "Kamar gelap"]
 ]
 const endings = [
-  ["Sampai Besok", "sore3", "Di saku jaket itu, kutemukan secarik kertas dengan tulisan tanganku sendiri."],
-  ["Seribu Esok", "kotak3", "Untuk pertama kalinya, aku yang bercerita lebih dulu."]
+  ["Sampai Besok", "sore3", "Di saku jaket itu, kutemukan secarik kertas dengan tulisan tanganku sendiri.", "Pulanglah dari kantor polisi."],
+  ["Seribu Esok", "kotak3", "Ada dua garpu di meja. Kami tetap memakai satu.", "Sesudah membaca surat di dalam kotak, bagilah kue."],
+  ["Kamar Sebelah", "suara2", "Tiga ketukan pelan. Kakakku masih bangun.", "Ikuti siaran sampai Sari datang, lalu pulang bersamanya."],
+  ["Mengudara", "suara3", "Setiap Selasa, seseorang di kota ini mendengar namanya disebut.", "Cari suara di radio dan balas lewat mikrofon."],
+  ["Tiket Sekali Jalan", "rel2", "Hari itu aku duduk dekat jendela. Aku sendiri yang memilih arahnya.", "Dari kantor polisi, temukan kereta ke Teluk dan naik sendiri."],
+  ["Kenalan Lagi", "rel3", "Janji temu pertama kami berlangsung enam bulan setelah perpisahan.", "Buat janji baru di peron."],
+  ["Di Balik Kamera", "film2", "Di bawah tiga puluh lima foto itu, akhirnya tertulis namaku.", "Sesudah piknik, ikuti jejak rol film dan cetak pameran."],
+  ["Kunci Cadangan", "esok2", "Besok, kalau aku ingin bertemu, aku bisa mengetuk pintunya.", "Bicarakan kunci rumah setelah membuka kotak."],
+  ["Giliranmu Tidur", "esok3", "Hari ini, aku yang akan bercerita.", "Kumpulkan tiga kenang-kenangan dari jalur berbeda lalu buka bingkai terakhir."]
 ]
+const mementos=[
+  ["Rekaman", "suara1", "Temukan siaran Chemila di radio lorong."],
+  ["Tiket", "rel0", "Gunakan telepon di kantor polisi."],
+  ["Surat", "kotak0", "Baca surat rumah sakit dari kotak."]
+]
+const galleryArt=['pagi','kenangan','sore','suara','rel','kotak','janji','film','esok'].flatMap(key=>[0,1,2,3].map(n=>key+n))
 const scripts = {
   pagi: [
     ["pagi0","Chemila","Ada orang di sebelahku."],
@@ -32,7 +51,7 @@ const scripts = {
   ],
   pintu: [
     ["lorong","Chemila","Aku berjingkat ke pintu depan. Baru saja tanganku menyentuh gagang, suara dari dapur membuatku tersentak."],
-    ["","Hamim","Chemila? Jangan pergi sendirian dulu. Please."],
+    ["","Hamim","Chemila? Tolong, jangan pergi sendirian dulu."],
     ["","Chemila","Aku mau pulang."],
     ["","Hamim","Kita… kita bisa bicara setelah sarapan. Boleh bantu aku sebentar?"]
   ],
@@ -46,17 +65,93 @@ const scripts = {
     ["pagi3","Chemila","Tanpa berpikir, kusisihkan satu stroberi yang paling kecil. Hamim menatapnya lama sekali."],
     ["","Hamim","Kamu selalu menyimpan yang kecil buatku."],
     ["","Chemila","Ada sedikit tepung di ujung hidungnya. Hampir saja aku mengulurkan tangan untuk menghapusnya."],
-    ["","Hamim","Tunggu sampai dingin, ya. Aku mau menyiram bunga di luar. Sebentar saja."]
+    ["","Hamim","Kalau kamu mau, kita bisa duduk sebentar sambil menunggu kuenya dingin."]
   ],
   taman: [
-    ["sore0","Chemila","Kudengar pintu depan terbuka. Dari dapur aku melihat punggung Hamim bergerak menjauh di antara pot bunga."],
+    ["sore0","Chemila","Katanya dia mau menyiram bunga. Kudengar pintu depan terbuka. Dari dapur aku melihat punggung Hamim bergerak menjauh di antara pot bunga."],
     ["","Chemila","Dia meninggalkan ponselnya. Layarnya masih menyala."]
   ],
   curiga: [
     ["sore1","Chemila","Ratusan foto. Aku di halte. Aku membaca. Aku tidur. Sebagian diambil dari balik pintu, sedekat itu sampai bulu mataku terlihat."],
     ["","Chemila","Sejak kapan dia mengikutiku?"],
     ["","Chemila","Sebuah pengingat muncul di layar. “Ganti PIN pagar. Pakai jam di tiga foto favorit.”"],
-    ["lorong","Chemila","Aku bisa ke kantor polisi lewat pagar. Atau… cari tahu apa yang dia simpan di ruang kerja. Hamim masih di taman."]
+    ["sore1","Chemila","Di sudut tiap foto ada pantulan benda biru. Warnanya sama dengan kamera yang dipakai perempuan di foto kamar. Kamera yang kupegang sendiri."]
+  ],
+  jendelaBuka: [
+    ["pagi1","Chemila","Kalau kamu mau aku tinggal, buka dulu satu jendelanya."],
+    ["","Hamim","Yang dekat bantal? Kaitnya agak macet. Sebentar."],
+    ["kamar","Chemila","Dia membuka jendela itu selebar-lebarnya. Dari luar terdengar suara seorang penyiar membacakan surat."],
+    ["","Penyiar","…untuk perempuan yang selalu menyisakan stroberi kecil. Kalau kamu dengar ini, aku masih di frekuensi kita."],
+    ["","Chemila","Hamim meraih gagang jendela lagi. Saat aku menatapnya, tangannya turun."]
+  ],
+  rahasiakan: [
+    ["lorong","Chemila","Aku bilang aku cuma sedang mencari kamar kecil. Hamim menunjukkan arahnya, lalu berjalan duluan."],
+    ["","Chemila","Di dekat pintu ada radio berwarna biru telur asin. Di bawahnya terselip kartu pos bertanda dua angka delapan."],
+    ["","Chemila","Kuputar radio itu sedikit ke arahku. Nanti, kalau dia sudah tak di sini."]
+  ],
+  beri: [
+    ["pagi3","Chemila","Ini. Yang kecil buat kamu. Tapi kenapa yang kecil?"],
+    ["","Hamim","Waktu kencan pertama, kamu bilang yang kecil paling manis. Aku percaya sampai tahun ketiga."],
+    ["","Chemila","Terus?"],
+    ["","Hamim","Aku lihat kamu menukar stroberi kita waktu kupikir kamu lagi berdoa."],
+    ["","Chemila","Aku tertawa sebelum sempat menahannya. Ternyata aku curang juga."]
+  ],
+  simpan: [
+    ["pagi3","Chemila","Kumasukkan stroberi kecil itu ke dalam kotak makan. Hamim meliriknya."],
+    ["","Hamim","Mau dibawa ke mana?"],
+    ["","Chemila","Nggak tahu. Aku cuma mau punya sesuatu untuk kubawa."],
+    ["","Chemila","Dia mengangguk. Tanpa bertanya lagi, dia membungkus dua potong kue."]
+  ],
+  negatif: [
+    ["film0","Chemila","Di lorong ada kamera biru. Tali koralnya disambung dengan benang gigi. Aku kenal jahitan jelek itu. Jahitanku."],
+    ["","Chemila","Ada amplop foto di bawah kamera. Nomor satu sampai tiga puluh lima. Potongan negatif nomor tiga puluh enam hilang."],
+    ["","Chemila","Di sisi dalam amplop, tulisan tanganku lagi. “Kalau kamu ingin tahu siapa yang memotret siapa, dengarkan sampai selesai.”"],
+    ["lorong","Chemila","Radio di atas meja mendesis. Di luar, suara selang air berhenti sebentar. Masih ada waktu untuk memilih."]
+  ],
+  radio: [
+    ["suara0","Chemila","Ada kartu pos bergambar sepasang kacamata di bawah radio. Prangkonya belum pernah dicap."],
+    ["","Chemila · Kartu pos","Frekuensi kita sama dengan nomor rumah lama. Dua angka delapan, lalu koma, lalu jumlah kaki kursi kayu di dapur."],
+    ["","Chemila","Di balik kartu ada gambar kursi berkaki empat. Dan tanda tangan seseorang bernama Sari."]
+  ],
+  siaran: [
+    ["suara0","Sari","…sudah tujuh kali aku putar rekaman ini. Adikku pesan delapan kali. Kalau dengar, Mil, ini yang terakhir."],
+    ["","Chemila","Ada bunyi ketukan di mikrofon. Tiga ketukan. Lalu suaraku sendiri."],
+    ["suara1","Chemila · Rekaman","Hai, aku. Sebelum kamu tanya, iya, suara kita memang begitu. Tolong berhenti mengeluh soal itu."],
+    ["","Chemila · Rekaman","Kalau kamu sedang takut pada Hamim, boleh kok. Aku juga pernah takut. Di teleponnya ada foto-foto kita yang bikin aku marah."],
+    ["","Chemila · Rekaman","Minta dia memperlihatkan hasil kamera biru. Dan kalau kamu capek, telepon Kak Sari. Kamarmu masih kosong."],
+    ["suara0","Sari","Nomor studio ada di balik kartu pos. Aku masih di sini sampai jarum panjangnya turun ke angka enam."],
+    ["","Chemila","Di tempat tanda tangan itu, ada nomor telepon. Seharusnya aku langsung mengenalinya. Dua detik kemudian, jariku sudah menekan tombol panggil."]
+  ],
+  jemput: [
+    ["suara0","Sari","Halo, Radio Pesisir. Mau titip salam untuk siapa?"],
+    ["","Chemila","Kalau aku ketuk tiga kali…"],
+    ["","Sari","…aku ketuk balik dua kali. Mil?"],
+    ["","Chemila","Kak, bisa jemput aku?"],
+    ["suara2","Chemila","Ketika mobilnya berhenti di pagar, aku langsung tahu di bahu mana harus meletakkan daguku. Bahu kiri. Yang kanan kena gagang kacamatanya."],
+    ["","Sari","Kamu pingin pulang? Atau ikut aku ke studio? Kita masih punya enam menit sebelum siaran selesai."],
+    ["","Chemila","Hamim membawakan sepatuku. “Bilang kalau kamu butuh baju ganti,” katanya. Dia menunggu sampai aku mengangguk, lalu masuk."]
+  ],
+  kakak: [
+    ["suara2","Chemila","Aku mau pulang, Kak. Tapi jangan ceritakan apa pun tentang aku dulu, ya."],
+    ["","Sari","Boleh. Kalau tentang aku? Aku baru beli mesin cuci. Bunyi pengeringnya persis pesawat mau lepas landas."],
+    ["","Chemila","Sampai rumah, kami duduk bersila di depan mesin cuci untuk membuktikannya."],
+    ["esok2","Chemila","Pagi-pagi aku terbangun di tempat asing lagi. Di samping kasur ada catatan, singkat sekali. “Kalau takut, ketuk dinding tiga kali.”"],
+    ["","Chemila","Tok. Tok. Tok."],
+    ["","Sari","Tok. Tok."],
+    ["","Chemila","Aku belum ingat siapa yang di sebelah. Tapi sekarang aku tahu cara memanggilnya."]
+  ],
+  udara: [
+    ["suara3","Sari","Tiga puluh detik sebelum iklan. Sebut namamu kalau mau."],
+    ["","Chemila","Lampu merah menyala. Lewat kaca, Kak Sari mengangkat kedua ibu jarinya."],
+    ["","Chemila","Aku Chemila. Hari ini aku ketemu laki-laki yang bisa bikin kue enak. Katanya kami sudah menikah. Jujur, aku masih perlu waktu."],
+    ["","Chemila","Kalau kamu dengar ini besok pagi, coba tanya dulu apa yang kamu mau untuk sarapan. Jangan langsung ikut jawaban orang lain."],
+    ["","Sari","Mil, ada penelepon. Namanya Hamim. Mau kuangkat?"],
+    ["","Chemila","Dari pengeras suara terdengar tiga ketukan ragu-ragu. Kubalas dua kali."],
+    ["","Chemila","Seminggu kemudian, studio menerima delapan belas surat. Semua ditujukan kepada diri mereka sendiri. Kak Sari akhirnya memberiku satu jam penuh tiap Selasa."]
+  ],
+  dengar: [
+    ["suara0","Chemila","Kak, aku masih ingin cari tahu soal kamera itu. Boleh aku telepon lagi nanti?"],
+    ["","Sari","Kapan pun. Dengar, kunci ruang kerja itu kamu sendiri yang minta ditaruh di pot. Coba mulai dari situ."]
   ],
   kunci: [
     ["lorong","Chemila","Kuselipkan jari di bawah alas pot bunga putih. Ada kunci kecil yang direkatkan dengan selotip."],
@@ -85,10 +180,7 @@ const scripts = {
     ["","Petugas","Ibu boleh tetap di sini. Apa Ibu kenal orang yang datang menjemput itu?"],
     ["","Chemila","Aku menggeleng. Saat merogoh saku jaket, jemariku menyentuh lipatan kertas."],
     ["","Chemila · Catatan","Kalau kamu membaca ini di kantor polisi, minta Hamim membukakan ruang kerja. Jangan lupa periksa atas lemari."],
-    ["","Chemila","Tulisan tanganku. Di bawahnya ada tujuh tanggal yang dicoret. Hari ini tanggal kedelapan."],
-    ["","Chemila","Aku keluar menemuinya. “Antar aku pulang, Hamim. Ada sesuatu yang mau kulihat.”"],
-    ["pagi0","Hamim","Selamat pagi, Chemila."],
-    ["","Chemila","…Kamu siapa?"]
+    ["","Chemila","Tulisan tanganku. Di bawahnya ada tujuh tanggal yang dicoret. Hari ini tanggal kedelapan. Ada sesuatu yang tebal di balik lipatan kertas itu."]
   ],
   kotak: [
     ["kotak0","Chemila","Kutarik simpulnya. Dua cincin bergulir ke pangkuanku. Di bagian dalamnya terukir nama kami."],
@@ -117,9 +209,7 @@ const scripts = {
     ["","Hamim","Dulu kamu minta kubuatkan album tentang hari-hari kita. Lama-lama aku terus memotret tanpa bertanya. Dan sejak kamu pernah tersesat, aku takut kamu pergi sendiri."],
     ["","Hamim","Maaf. Aku seharusnya mendengarkanmu. Ini kuncinya. Kamu yang putuskan apa yang mau kamu simpan."],
     ["","Chemila","Aku mengambil tangannya. Hangat. Aku belum ingat kapan aku jatuh cinta pada laki-laki ini."],
-    ["","Chemila","Besok, taruh kotaknya di samping tempat tidur. Dan kalau aku tanya kamu siapa, mulai dari cerita soal garpu itu, ya?"],
-    ["kotak3","Hamim","Boleh. Tapi yang itu ceritanya lumayan panjang."],
-    ["","Chemila","Kita punya waktu. Sekarang buka mulutmu. Stroberi kecil ini punyamu."]
+    ["","Chemila","Aku meletakkan cincin itu di telapak tanganku. Di dapur, kue kami sudah dingin. Aku belum harus menjawab semuanya malam ini."]
   ]
 }
 const album = [

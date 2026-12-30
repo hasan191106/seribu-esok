@@ -4,20 +4,22 @@ function menuChapters(){
   const open=i===0||memory.chapters[i]
   return `<button class="choice" data-action="chapter-${i}" ${open?'':'disabled'}>
    ${open?img(pic):'<span class="locked">'+ico('lock')+'</span>'}
-   <div><small>Bab 0${i+1}</small><b>${open?title:'Terkunci'}</b>${open?'<small>'+roomName+'</small>':''}</div>
+   <div><small>Bab ${countLabel(i+1)}</small><b>${open?title:'Terkunci'}</b><small>${open?roomName:chapterClues[i]}</small></div>
    ${ico(open?'right':'lock')}</button>`
  }).join('')
- show(card('Pilih Bab','book',`<div class="stack">${list}</div>`),'chapters')
+ show(card('Pilih Bab','book',`<div class="chapterList">${list}</div>`,'close',true),'chapters')
 }
+const chapterClues=['','Keluar dari kamar','Selesaikan kue','Lihat semua foto','Periksa radio','Lewati pagar','Pinjam telepon','Cari kunci','Baca surat rumah sakit','Cari rol film']
 function gallery(){
  const list=endings.map(([title,pic],i)=>{
   const open=memory.ends.includes(i)
-  return `<button class="endTile" data-action="end-${i}" ${open?'':'disabled'}>
-  ${open?img(pic):'<div class="lock">'+ico('lock')+'</div>'}<small>Akhir 0${i+1}</small>${open?title:'Belum ditemukan'}</button>`
+  return `<button class="endTile" data-action="end-${i}">
+  ${open?img(pic):'<div class="lock">'+ico(i===8?'spark':'lock')+'</div>'}<small>${i===8?'Rahasia':'Akhir '+countLabel(i+1)}</small>${open?title:'Lihat petunjuk'}</button>`
  }).join('')
- const scenes=['pagi0','pagi1','kenangan0','pagi2','pagi3','sore0','kenangan1','kenangan2','kenangan3','sore1','sore2','sore3','kotak0','janji0','janji1','janji2','janji3','kotak1','kotak2','kotak3']
- show(card('Galeri','gallery',`<div class="grid">${list}</div>
- <div class="cluster heading"><b>Kenangan</b><small>${memory.seen.length} / 20</small></div>
+ const scenes=galleryArt
+ show(card('Galeri','gallery',`<div class="cluster"><b>Akhir cerita</b><small>${memory.ends.length} / ${endings.length}</small></div>
+ ${keepsakes()}<div class="grid endGrid">${list}</div>
+ <div class="cluster heading"><b>Kenangan</b><small>${memory.seen.length} / ${scenes.length}</small></div>
  <div class="collectionGrid">${scenes.map((art,i)=>memory.seen.includes(art)?btn('cg-'+art,img(art,'Kenangan '+(i+1)),'','thumb'):'<button disabled aria-label="Terkunci">'+ico('lock')+'</button>').join('')}</div>`,'close',true),'gallery')
 }
 function settings(){
@@ -41,7 +43,7 @@ function pause(){
 }
 function help(){
  show(card('Panduan bermain','hint',`<p>Ketuk layar atau tekan <em>Spasi</em> untuk melanjutkan dialog. Ketuk sekali saat teks muncul untuk membacanya langsung.</p><p>Periksa tanda di ruangan. Lihat kembali temuan di <em>Tas</em> atau tekan <em>Petunjuk</em> jika buntu.</p>
- <p>Gunakan tombol panah saat berlari. Mode santai di Pengaturan menghapus batas waktu lari.</p><p><em>Esc</em> untuk jeda atau menutup panel. Buka bab yang sudah dimainkan dari menu utama untuk menelusuri pilihan lain.</p>`,'returnHelp'),'help')
+ <p>Gunakan tombol panah saat berlari. Mode santai di Pengaturan menghapus batas waktu lari.</p><p><em>Esc</em> untuk jeda atau menutup panel. Bab 4 membuka tiga jalur. Tekan akhir yang terkunci di Galeri untuk melihat petunjuknya.</p><p>Rekaman, tiket, dan surat tetap tersimpan saat mengulang bab. Kumpulkan ketiganya untuk membuka pilihan rahasia di Bab 10.</p>`,'returnHelp'),'help')
 }
 let previousHelp=''
 function handle(id){
@@ -56,7 +58,7 @@ function handle(id){
   return
  }
  if(id.startsWith('chapter-')){
-  const idx=+id.at(-1)
+  const idx=Number(id.slice(8))
   if(memory.save&&memory.save.page!=='end'&&modalId!=='confirm')
    return show(card('Mulai dari bab ini?','replay',`<p>Progres aktif akan diganti. Bab, ilustrasi, dan akhir yang sudah terbuka akan tetap tersimpan.</p><div class="row">${btn('chapters','Batal')}${btn(id,'Mulai Bab','play','btn primary')}</div>`,'chapters'),'confirm')
   if(!idx)return start()
@@ -65,6 +67,7 @@ function handle(id){
  if(id.startsWith('cg-'))return show(`<div class="viewCG">${img(id.slice(3),'Kenangan')+square('gallery','Kembali ke galeri','close')}</div>`,'picture')
  if(id.startsWith('end-')){
   const n=+id.at(-1)
+  if(!memory.ends.includes(n))return show(card('Petunjuk akhir '+countLabel(n+1),'hint',`<p>${endings[n][3]}</p>${n===8?keepsakes()+mementos.map(([name,,hint],i)=>memory.keeps.includes(i)?'':`<p class="aside">${hint}</p>`).join(''):''}${primary('gallery','Kembali ke Galeri','back')}`,'gallery'),'picture')
   return show(`<div class="card centerText">${img(endings[n][1])}<h2>${endings[n][0]}</h2><p>${endings[n][2]}</p>${primary('gallery','Kembali','back')}</div>`,'picture')
  }
  switch(id){
@@ -75,6 +78,7 @@ function handle(id){
  case 'pause':return pause()
  case 'close':return hide()
  case 'gallery':return gallery()
+ case 'again':return repeatChoice()
  case 'chapters':return menuChapters()
  case 'settings':return settings()
  case 'help':previousHelp=modalId;return help()
@@ -111,6 +115,10 @@ document.addEventListener('click',e=>{
  if(el&&!el.disabled)handle(el.dataset.action)
 })
 document.addEventListener('input',e=>{
+ if(e.target.id==='frequencyBar'){
+  updateFrequency(e.target.value)
+  memory.save.freq=s.freq;persist()
+ }
  if(e.target.id==='volume'){
   memory.vol=+e.target.value;memory.mute=false;setAudio();persist()
   const snd=$('[data-action="sound"]');snd.innerHTML=ico('sound');snd.title='Bisukan suara';snd.setAttribute('aria-label',snd.title)
@@ -129,6 +137,11 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(!overlay.hidden||!s)return
+ if(s.page==='choose'&&/^[123]$/.test(e.key)){
+  const option=decisions[s.choice][2][+e.key-1]
+  if(option)handle('pick-'+option[0])
+  return
+ }
  const focused=e.target.closest('button')&&e.target.matches(':focus-visible')
  if(s.page==='talk'&&[' ','Enter','ArrowRight'].includes(e.key)&&(!focused||e.key==='ArrowRight')){e.preventDefault();return handle('next')}
  if(s.page==='chase'&&s.run==='active'&&['ArrowRight','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();return move(e.key.slice(5))}
@@ -159,10 +172,10 @@ function draw(dt){
   if(p.x>1.02)p.x=-.01
   ctx.save()
   ctx.translate(p.x*w,p.y*h);ctx.rotate(p.spin)
-  ctx.globalAlpha=.4+.27*Math.sin(p.spin)
+  ctx.globalAlpha=.5+.25*Math.sin(p.spin)
   ctx.beginPath()
   if(p.dust){ctx.arc(0,0,p.sz*.28,0,Math.PI*2);ctx.fillStyle='#ffe9ab'}
-  else{const r=p.sz;ctx.scale(1,.62+Math.cos(p.spin)*.35);ctx.moveTo(-r,0);ctx.bezierCurveTo(-r*1.4,-r,r*.2,-r,r*1.6,0);ctx.bezierCurveTo(0,r,-r,r,-r,0);ctx.fillStyle='#ffcabf'}
+  else{const r=p.sz*1.22;ctx.scale(1,.62+Math.cos(p.spin)*.35);ctx.moveTo(-r,0);ctx.bezierCurveTo(-r*1.4,-r,r*.2,-r,r*1.6,0);ctx.bezierCurveTo(0,r,-r,r,-r,0);ctx.fillStyle='#ff99b5'}
   ctx.fill();ctx.restore()
  }
 }

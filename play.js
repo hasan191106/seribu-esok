@@ -13,24 +13,24 @@ function explore(){
   case 'kamar':{
    const count=Number(has('foto'))+Number(has('jendela'))
    task=count===2?'Keluar dari kamar':`Periksa kamar · ${count}/2`
-   spots=spot('jendela','Jendela',22,40,'look',has('jendela'))+spot('foto','Foto',62,46,'look',has('foto'))+spot('pintu','Pintu',88,55,count===2?'door':'lock')
+   spots=spot('jendela','Jendela',17,37,'look',has('jendela'))+spot('foto','Foto',65,49,'look',has('foto'))+spot('pintu','Pintu',88,55,count===2?'door':'lock')
    break}
   case 'dapur':{
    const n=toolsNeeded.filter(has).length
    task=n===3?'Buka buku resep untuk membuat kue':`Kumpulkan alat kue · ${n}/3`
-   spots=spot('alat-0','Mangkuk',16,34,'plus',has('Mangkuk'))+spot('alat-1','Pengocok',69.5,33,'plus',has('Pengocok'))+spot('alat-2','Loyang',90,39,'plus',has('Loyang'))+spot('resep','Buku resep',82,67,n===3?'play':'book')+spot('intip','Ponsel',91,87,'phone')
+   spots=spot('alat-0','Mangkuk',11,20,'plus',has('Mangkuk'))+spot('alat-1','Pengocok',74,37,'plus',has('Pengocok'))+spot('alat-2','Loyang',93,39,'plus',has('Loyang'))+spot('resep','Buku resep',75,75,n===3?'play':'book')+spot('intip','Ponsel',91,91,'phone')
    break}
   case 'taman':
    task='Ambil ponsel saat Hamim lengah'
-   spots=spot('ambil','Ambil ponsel',35,86,'phone')+spot('hamim','Hamim',65,35,'eye')
+   spots=spot('ambil','Ambil ponsel',24,90,'phone')+spot('hamim','Hamim',69,35,'eye')
    break
   case 'lorong':
-   task=has('kunci')?'Buka ruang kerja atau menuju pagar':'Cari jalan keluar atau selidiki rumah'
-   spots=spot('kerja','Ruang kerja',10,50,has('kunci')?'key':'lock')+spot('pot','Bunga putih',31,57,'look',has('kunci'))+spot('pagar','Ke pagar',78,44,'door')
+   task='Selidiki lorong atau keluar'
+   spots=spot('kerja','Ruang kerja',10,53,has('kunci')?'key':'lock')+spot('pot','Bunga putih',31,40,'look',has('kunci'))+spot('radio','Radio',51,50,'radio',has('radio'))+spot('pagar','Ke pagar',83,48,'door')
    break
   case 'rahasia':
    task=has('bangku')?'Ambil kotak di atas lemari':'Cari cara meraih kotak'
-   spots=spot('kotak','Kotak',80,16,'look')+spot('bangku','Bangku',35,81,'plus',has('bangku'))+spot('meja','Buku harian',16,62,'book',has('meja'))+spot('balik','Lorong',92,67,'door')
+   spots=spot('kotak','Kotak',89,18,'look')+spot('bangku','Bangku',49,80,'plus',has('bangku'))+spot('meja','Buku harian',20,65,'book',has('meja'))+spot('balik','Lorong',90,61,'door')
  }
  header(`<div class="glass mission">${ico('note')}<div><span class="eyebrow">${roomNames[s.room]}</span><b>${task}</b></div></div>`,square('bag','Tas dan petunjuk','bag'))
  stage.innerHTML=`<div class="world" style="background-image:url('${asset(art)}')">${spots}</div><div class="foot">${btn('hint','Petunjuk','hint')}${has('ponsel')?btn('lihat','Ponsel','phone'):''}</div>`
@@ -52,7 +52,7 @@ function clue(){
   kamar:'Periksa pengait jendela dan foto di atas laci, lalu coba pintu di sebelah kanan.',
   dapur:'Ambil mangkuk dari rak, pengocok yang tergantung, dan loyang di oven. Buka buku resep di meja.',
   taman:'Hamim sedang sibuk menyiram bunga. Ponselnya ada di dekat tepi meja.',
-  lorong:'Ada dua jalur. Gunakan jam pada foto untuk membuka pagar atau ikuti tulisan di balik bingkai foto dan periksa pot bunga putih.',
+  lorong:'Ada tiga jalur. Dengarkan radio di meja, cari kunci ruang kerja di bawah bunga putih, atau gunakan jam pada foto untuk membuka pagar.',
   rahasia:'Geser bangku kayu ke depan lemari, lalu periksa kotak berpita.'
  }
  show(card('Petunjuk','hint',`<p>${hints[s.room]}</p>${primary('close','Mengerti','check')}`),'hint')
@@ -63,7 +63,9 @@ function bag(){
   ['foto','gallery','Belakang foto','Kunci ruang kerja ada di bawah bunga putih di lorong.'],
   ['ponsel','phone','Ponsel Hamim','Lihat tiga foto favorit dan jamnya.'],
   ['kunci','key','Kunci kuningan','Gunakan pada pintu ruang kerja.'],
-  ['bangku','check','Bangku','Sudah digeser ke bawah kotak.']
+  ['bangku','check','Bangku','Sudah digeser ke bawah kotak.'],
+  ['radio','radio','Radio Pesisir','Rekaman dari studio Kak Sari.'],
+  ['simpan','bag','Kotak makan','Dua potong kue untuk perjalanan.']
  ]
  if(s.ch===1)for(const name of toolsNeeded)bagItems.push([name,'check',name,'Siap untuk membuat kue.'])
  const html=bagItems.filter(a=>has(a[0])).map(([id,ic,t,desc])=>`<div class="choice">${ico(ic)}<div><b>${t}</b><small>${desc}</small></div></div>`).join('')
@@ -207,18 +209,22 @@ function playAction(id){
   case 'read':return talk('curiga')
   case 'lihat':activePhoto=0;return phone()
   case 'pot':return has('kunci')?notify('Kunci sudah ada di tas.'):talk('kunci')
-  case 'kerja':return has('kunci')?(has('masuk')?room('rahasia'):talk('masuk')):notify('Terkunci. Ingat tulisan di balik foto.')
+  case 'kerja':
+   if(!has('kunci'))return notify('Terkunci. Ingat tulisan di balik foto.')
+   if(has('masuk')){s.ch=7;return room('rahasia')}
+   return talk('masuk',7)
   case 'pagar':return page(s.pin==='257'?'wait':'pin')
-  case 'balik':return room('lorong')
+  case 'balik':return hall()
   case 'pinHint':return show(card('Petunjuk PIN','hint','<p>Foto di halte diambil pukul 07.32, jadi angka pertamanya 2. Lanjutkan dengan foto di ruang baca, lalu foto di sofa.</p>'),'pinHint')
   case 'sneak':
-   if(timer?.ok){$('#message').classList.remove('show');return talk('lari')}
+   if(timer?.ok){$('#message').classList.remove('show');return talk('lari',5)}
    timer.elapsed=0;return notify('Hamim menoleh. Tunggu di balik pagar dan coba lagi.')
   case 'run':case 'easyRun':
    if(id==='easyRun')memory.easy=true
    s.run='active';s.step=0;s.miss=0;return render()
   case 'bangku':add('bangku');render();return notify('Bangku sudah di depan lemari.')
   case 'kotak':return has('bangku')?talk('kotak'):notify('Terlalu tinggi. Aku perlu pijakan.')
-  case 'flashback':return talk('kenangan')
+  case 'flashback':talk('kenangan',8);keep(2);return
+  default:return journey(id)
  }
 }

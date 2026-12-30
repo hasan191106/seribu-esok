@@ -10,19 +10,21 @@ async function save(key,prefix,panels=false,cx=.5,cy=.5) {
  for(let k=0;k<(panels?4:1);k++){
    const img=sharp(file)
    if(panels)img.extract({left:k%2?x+6:3,top:k>1?y+5:3,width:(k%2?w-x:x)-10,height:(k>1?h-y:y)-9})
-   await img.webp({quality:panels?95:92}).toFile("assets/"+key+(panels?k:"")+".webp")
+   const name=key==="rumah"?["kamar","dapur","lorong","rahasia"][k]:key+(panels?k:"")
+   await img.webp({quality:panels?95:92}).toFile("assets/"+name+".webp")
  }
 }
 async function pack(){
- await save("cover","20563ac5")
- await save("pagi","c59cc4c3",true)
- await save("sore","2343392c",true)
- await save("kenangan","8a189db9",true)
- await save("janji","56f9c716",true)
- await save("kotak","97f7ee65",true)
- await save("kamar","8fc424c4")
- await save("dapur","461f5ec2")
- await save("lorong","c1e5bfc6")
- await save("rahasia","278ac76b")
+ await save("cover","e0a8e7c0")
+ await save("rumah","96ef024f",true)
+ await save("pagi","ed3d602a",true)
+ await save("sore","f53fb0ca",true)
+ await save("kenangan","a8084331",true)
+ await save("janji","787ec75a",true)
+ await save("kotak","8b913eb3",true)
+ await save("suara","906c5fb3",true)
+ await save("rel","cd319e08",true)
+ await save("film","73dc3e38",true)
+ await save("esok","062f450f",true)
 }
 pack()

@@ -1,27 +1,37 @@
 # Seribu Esok
 
-Game cerita berbahasa Indonesia tentang Chemila dan Hamim. Empat bab, dua akhir, dan dua puluh ilustrasi yang dapat dibuka di galeri.
+![Chemila dan Hamim di bawah sakura](assets/cover.webp)
 
-## Mulai bermain
+Chemila terbangun di samping pria yang tahu di mana ia menyimpan jepit rambutnya. Pria itu bilang namanya Hamim. Sebelum menyiapkan sarapan, ia mengunci jendela satu per satu.
 
-Buka **Seribu Esok.html** di Chrome atau Edge. Semua gambar, font, musik, dan logika permainan sudah ada di dalam satu file itu. File bisa dipindahkan sendiri tanpa instalasi atau jaringan.
+Saat Hamim menyiram tanaman, Chemila menemukan ponselnya. Ada ratusan foto dirinya, sebuah kamera biru, dan pesan yang sepertinya ia tulis sendiri.
 
-- Klik atau ketuk **Mulai Cerita**. Suara mulai diputar setelah interaksi pertama.
-- Ketuk layar atau tekan Spasi untuk menampilkan teks lengkap dan melanjutkan dialog. Gunakan **Riwayat** untuk membaca ulang percakapan.
-- Ketuk penanda di ruangan untuk memeriksa benda. Lihat **Tas** untuk membaca ulang petunjuk yang ditemukan.
-- Gunakan panah kiri, atas, dan kanan atau tombol di layar saat berlari. Tekan **Esc** untuk menjeda. Mode santai di Pengaturan meniadakan batas waktu berlari dan memperlebar kesempatan menyelinap.
-- Sesudah tamat, pilih **Kembali ke Percabangan** untuk menjelajahi jalur lain.
+**Seribu Esok** adalah novel visual interaktif berbahasa Indonesia dengan 10 bab bercabang, 9 akhir cerita, dan 36 ilustrasi yang bisa dikumpulkan. Dua akhir dari edisi pertama tetap bisa dimainkan.
 
-Game menyimpan kemajuan di penyimpanan lokal browser. Untuk melanjutkan, gunakan profil browser dan lokasi file yang sama. Mode privat atau kebijakan browser tertentu dapat menghapus atau membatasi simpanan.
+## Mainkan secara offline
 
-## Berkas proyek
+Unduh [Seribu Esok.html](Seribu%20Esok.html) melalui tombol **Download raw file** di GitHub. Buka file itu di Chrome atau Edge dan pilih **Mulai Cerita**. Semua gambar, font, musik, dan logika permainan sudah ada di dalam satu file.
 
-- `index.html` menjalankan versi sumber yang memakai folder `assets`. Versi ini bisa dibuka secara lokal.
-- `story.js` memuat naskah dan daftar foto. `game.js` mengelola alur cerita, penyimpanan, dialog, dan menu. `play.js` mengelola ruangan dan permainan kecil. `interface.js` mengelola panel dan kontrol.
-- `style.css` dan `play.css` mengatur tampilan desktop dan ponsel.
-- Jalankan `node tools/build.cjs` setelah mengubah sumber untuk membangun ulang file tunggal. Proses ini hanya membutuhkan Node.js dan berkas aset yang sudah tersedia.
-- Untuk pengujian dengan Playwright dan Chrome, jalankan `node tools/check.cjs "Seribu Esok.html"` atau tambahkan `--mobile`. Pengujian menggunakan profil sementara.
-- [ILUSTRASI.md](ILUSTRASI.md) memuat prompt ImageGen. Musik instrumental dibuat dengan Sound. Font Cormorant Garamond dan Nunito Sans berlisensi SIL Open Font License, disertakan di folder `assets`.
+- Ketuk layar atau tekan Spasi untuk melanjutkan dialog. Ketuk satu kali saat teks muncul untuk langsung membaca seluruh baris. Tekan **Riwayat** untuk melihat percakapan sebelumnya.
+- Pilih jawaban dengan klik, ketukan, atau angka 1–3. Tanda centang menandai pilihan yang pernah kamu ambil.
+- Periksa penanda di ruangan, baca ulang temuan di **Tas**, atau tekan **Petunjuk** jika buntu.
+- Gunakan panah kiri, atas, dan kanan atau tombol di layar saat berlari. Tekan **Esc** untuk menjeda. Mode santai menghapus batas waktu berlari dan memperlebar kesempatan menyelinap.
+- Sesudah tamat, pilih **Ulangi Pilihan Terakhir** untuk mencoba jawaban lain atau kembali ke **Bab 4** untuk berpindah jalur.
 
-Format permainan adalah novel visual 2D dengan eksplorasi melalui penanda. Antarmuka terinspirasi dari panel misi dan tombol aksi di game Roblox. Game ini dijalankan di browser.
+## Menjelajahi cerita
+
+Setiap permainan mengikuti sebagian bab. Mulai Bab 4, kamu bisa memilih radio, pagar, atau ruang kerja. Pilihanmu menentukan siapa yang ditemui Chemila dan petunjuk yang bisa ia temukan. Coba dengarkan siaran Radio Pesisir, baca jadwal kereta, dan susun foto di kamar gelap.
+
+Buka **Galeri** dan pilih salah satu akhir yang terkunci untuk melihat petunjuk. Ada satu akhir rahasia. Tiga kenang-kenangan yang diperlukan tetap tersimpan saat kamu berganti jalur dan mengulang bab.
+
+Progres disimpan otomatis di penyimpanan lokal browser. Gunakan profil browser dan lokasi file yang sama untuk melanjutkan permainan. Penyimpanan di mode privat dapat hilang ketika sesi ditutup.
+
+## Pengembangan
+
+- `index.html` menjalankan versi sumber dengan gambar, font, dan musik di `assets`.
+- `story.js` dan `routes.js` berisi naskah. `journey.js` mengatur pilihan, kenang-kenangan, dan teka-teki tambahan. `game.js` menangani dialog dan penyimpanan. `play.js` mengatur eksplorasi dan permainan kecil. `interface.js` mengurus menu dan kontrol.
+- `style.css`, `play.css`, dan `spring.css` mengatur tampilan desktop dan ponsel.
+- Jalankan `node tools/build.cjs` setelah mengubah sumber untuk memperbarui versi HTML tunggal. Proses ini hanya memerlukan Node.js dan aset dalam repositori.
+- Dengan Playwright dan Chrome terpasang, jalankan `node tools/check.cjs "Seribu Esok.html" --regular` dan `node tools/check.cjs "Seribu Esok.html" --mobile`. Tes memakai profil sementara dan mencakup sembilan akhir, bab, galeri, penyimpanan, dan audio.
+- [ILUSTRASI.md](ILUSTRASI.md) memuat prompt untuk alat bawaan ImageGen. Musik instrumental dibuat dengan Sound. Font Cormorant Garamond dan Nunito Sans berlisensi SIL Open Font License. Salinan lisensi disertakan di folder `assets`.
 

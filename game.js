@@ -29,7 +29,12 @@ const icons={
  fast:'<path d="m4 6 8 6-8 6zM13 6l8 6-8 6z"/>',
  Left:'<path d="M21 12H3l7-7M3 12l7 7"/>',Right:'<path d="M3 12h18l-7-7m7 7-7 7"/>',Up:'<path d="M12 21V3l-7 7m7-7 7 7"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
- trash:'<path d="M21 5H9l-7 7 7 7h12zM12 10l4 4m0-4-4 4"/>'
+ trash:'<path d="M21 5H9l-7 7 7 7h12zM12 10l4 4m0-4-4 4"/>',
+ radio:'<rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8" cy="14.5" r="3"/><path d="M5 8l14-6m-5 11h5m-5 3h3"/>',
+ camera:'<path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2z"/><circle cx="12" cy="13" r="4"/>',
+ ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zm13 0v3m0 3v2m0 3v3"/>',
+ letter:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+ paths:'<path d="M12 21v-8m0 0L5 6m7 7 7-7M4 11V5h6m4 0h6v6"/>'
 }
 function ico(name,cls=''){return `<svg aria-hidden="true" class="${cls}" viewBox="0 0 24 24">${icons[name]}</svg>`}
 function btn(id,label,icon='',cls='btn'){return `<button data-action="${id}" class="${cls}">${icon?ico(icon):''}${label}</button>`}
@@ -42,9 +47,17 @@ const center=html=>`<div class="center">${html}</div>`
 const primary=(id,label,icon)=>btn(id,label,icon,'btn primary wide')
 const storage='seribu-esok:1'
 const clone=obj=>JSON.parse(JSON.stringify(obj))
+const countLabel=n=>String(n).padStart(2,'0')
 let memory={save:null,chapters:[null],ends:[],seen:[],vol:45,mute:false,speed:22,easy:false,fx:true,animate:!matchMedia('(prefers-reduced-motion: reduce)').matches}
 let persistent=true
 try{Object.assign(memory,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{persistent=false}
+memory.keeps??=[]
+memory.decisions??=[]
+// Retain prior achievements and keep old in-progress conversations playable.
+for(const old of [memory.save,...memory.chapters].filter(Boolean)){
+ if(old.page==='talk'&&scripts[old.node])old.line=Math.min(old.line,scripts[old.node].length-1)
+ if(old.node==='kenangan'&&old.page==='talk'&&!memory.keeps.includes(2))memory.keeps.push(2)
+}
 let s=null,letterTimer,completeText='',lastArt='',noticeTimer,modalId='',timer=null,activePhoto=0,lastFocus
 const music=new Audio('assets/esok.mp3')
 music.loop=true
@@ -101,7 +114,7 @@ function background(name){
  setTimeout(()=>{if(parent.lastChild===layer)while(layer.previousSibling)layer.previousSibling.remove()},650)
 }
 function chapterInfo(){
- return `<div class="chapter glass">${ico('book')}<div><small>Bab 0${s.ch+1}</small><b>${chapters[s.ch][0]}</b></div></div>`
+ return `<div class="chapter glass">${ico('book')}<div><small>Bab ${countLabel(s.ch+1)}</small><b>${chapters[s.ch][0]}</b></div></div>`
 }
 function header(left='',extras=''){
  hud.innerHTML=left+`<div class="tools">${extras}${square('sound',memory.mute?'Nyalakan suara':'Bisukan suara',memory.mute?'mute':'sound')}${s?square('pause','Jeda'):square('settings','Pengaturan')+square('screen','Layar penuh')}</div>`
@@ -120,7 +133,7 @@ function home(){
      ${actionMenu('gallery','Galeri','gallery')}
    </nav>
  </section>
- <button class="collection glass" data-action="gallery">${ico('trophy')} <b>${memory.ends.length} / 2</b> Akhir ditemukan</button>`
+ <button class="collection glass" data-action="gallery">${ico('trophy')} <b>${memory.ends.length} / ${endings.length}</b> Akhir ditemukan</button>`
 }
 function start(){
  s={page:'talk',ch:0,node:'pagi',line:0,items:[],log:[],room:'kamar',bake:0,photos:[],pin:'',failed:0}
@@ -160,15 +173,20 @@ function render(){
   case 'chase':chase();break
   case 'paper':medical();break
   case 'end':finale();break
+  case 'choose':showChoices();break
+  case 'radio':tuner();break
+  case 'trains':departures();break
+  case 'film':darkroom();break
  }
  memory.save=clone(s);persist()
 }
 function dialogue(){
  const lines=scripts[s.node],i=s.line
- const [,speaker,words]=lines[i]
+ const [,speaker,line]=lines[i]
+ const words=personalLine(s.node,i,line)
  const art=lines.slice(0,i+1).reverse().find(row=>row[0])[0]
  background(art)
- if(/\d$/.test(art))unlock(art)
+ if(galleryArt.includes(art))unlock(art)
  const key=s.node+'-'+i
  if(s.log.at(-1)?.[0]!==key)s.log.push([key,speaker,words])
  stage.innerHTML=`<div class="speech" data-action="next"><article class="dialogue glass">
@@ -197,22 +215,25 @@ function next(){
  switch(s.node){
   case 'pagi':return room('kamar')
   case 'jendela':case 'foto':add(s.node);return room('kamar')
-  case 'pintu':return talk('dapur',1)
+  case 'pintu':return choose('pintu')
+  case 'jendelaBuka':case 'rahasiakan':return talk('dapur',1)
   case 'dapur':return room('dapur')
-  case 'jadi':return talk('taman',2)
+  case 'jadi':return choose('jadi')
+  case 'beri':case 'simpan':return talk('taman',2)
   case 'taman':return room('taman')
-  case 'curiga':add('ponsel');return room('lorong',3)
+  case 'curiga':add('ponsel');return talk('negatif',3)
+  case 'negatif':return room('lorong')
   case 'kunci':add('kunci');return room('lorong')
   case 'masuk':case 'meja':add(s.node);return room('rahasia')
   case 'kotak':return page('paper')
   case 'lari':s.run='intro';return page('chase')
-  case 'polisi':case 'kenangan':s.ending=s.node==='polisi'?0:1;return page('end')
+  default:return continueRoute(s.node)
  }
 }
 function finale(){
  const n=s.ending
  if(!memory.ends.includes(n))memory.ends.push(n)
  background(endings[n][1]);header()
- stage.innerHTML=center(`<section class="card centerText"><div class="eyebrow">Akhir 0${n+1} &nbsp; / &nbsp; 02</div><h2>${endings[n][0]}</h2><p>${endings[n][2]}</p><div class="stack">${primary('chapter-3','Kembali ke Percabangan','replay')}${btn('home','Menu Utama','home')}</div></section>`)
+ stage.innerHTML=center(`<section class="card centerText"><div class="eyebrow">${n===8?'Akhir rahasia':'Akhir '+countLabel(n+1)} · ${memory.ends.length} dari ${endings.length} ditemukan</div><h2>${endings[n][0]}</h2><p>${endings[n][2]}</p><div class="stack">${s.lastChoice?primary('again','Ulangi Pilihan Terakhir','replay'):''}${memory.chapters[3]?btn('chapter-3','Kembali ke Bab 4','paths'):''}${btn('home','Menu Utama','home')}</div></section>`)
 }
 

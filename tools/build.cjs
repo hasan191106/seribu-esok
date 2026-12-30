@@ -21,6 +21,6 @@ const bundle=text('index.html')
   }
   return '<script>\n'+js+'\n</script>'
  })
-if(/assets\//.test(bundle)||Object.keys(bitmaps).length!==25)throw new Error('Periksa kembali aset game.')
+if(/assets\//.test(bundle)||Object.keys(bitmaps).length!==41)throw new Error('Periksa kembali aset game.')
 fs.writeFileSync('Seribu Esok.html',bundle)
 console.log('Seribu Esok.html',Math.round(Buffer.byteLength(bundle)/1024),'KiB')
